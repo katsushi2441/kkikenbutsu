@@ -1,0 +1,18 @@
+<?php
+/** Kurage 危険物 指定数量台帳 の設定。このファイルを kkikenbutsu_config.php という名前で、kkikenbutsu.php と同じ場所に置く。 */
+define('KK_ORG_NAME', '株式会社サンプル');               // 画面と印刷に出す会社の名前
+define('KK_PASS', 'ここを長い合言葉に変える');           // 入る合言葉（空のままでは入れない）
+define('KK_MAX_MB', 20);                                // SDS の PDF の上限（MB）。php.ini の upload_max_filesize・post_max_size も合わせる
+
+// 少量危険物の下限（指定数量の何倍から届出の対象か）。多くの市町村の火災予防条例は 5分の1（0.2）。所轄の条例に合わせる（docs/03_houki.md）
+define('KK_SMALL_RATIO', 0.2);
+// 区分の上限のこの割合を超えたら「超えそう」に出す
+define('KK_NEAR', 0.8);
+
+// SDS の本文から消防法の項目の下書きを作る AI（OpenAI 互換の chat/completions）。空なら AI のボタンは出ない（docs/02_ai_mcp.md）
+// 社内の Ollama なら 'http://ollama のサーバー:11434/v1/chat/completions'、モデルは 'gemma3:12b' など
+define('KK_AI_URL', '');
+define('KK_AI_KEY', '');
+define('KK_AI_MODEL', '');
+
+define('KK_API_TOKEN', '');                              // AI（MCP）の窓口の合言葉。空なら窓口は閉じている（docs/02_ai_mcp.md）

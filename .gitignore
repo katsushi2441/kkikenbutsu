@@ -1,0 +1,4 @@
+outputs/
+*.sqlite
+kkikenbutsu_data/
+public/kkikenbutsu_config.php
