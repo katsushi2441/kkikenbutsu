@@ -2,7 +2,7 @@
 // デモのトップ：Kurage 危険物 指定数量台帳 の説明。台帳の画面は kkikenbutsu.php
 require (is_file(__DIR__ . '/kkikenbutsu_table.php') ? __DIR__ : dirname((string)$_SERVER['SCRIPT_FILENAME'])) . '/kkikenbutsu_table.php';   // 手元の試験ではリンクで置くので、開いた場所の表を読む
 $url = 'https://proto.exbridge.jp/kkikenbutsu/';
-$kapp = '';   // kappstore の商品ID（出品したら入れる）
+$kapp = 'f5b6e025d5205bc7';   // kappstore の商品ID（出品したら入れる）
 $title = '危険物の指定数量と倍数の計算｜第4類危険物の一覧と在庫台帳（Kurage 危険物 指定数量台帳）';
 $desc = '消防法の危険物の在庫を保管場所ごとに記録し、指定数量の倍数を自動で計算する台帳システムのデモです。第4類（引火性液体）の品名と引火点、指定数量の一覧、少量危険物・製造所等の区分の目安、入出庫の記録と倍数の推移、消防への届出の資料の下書き（印刷・CSV）まで。';
 $share = '【Kurage 危険物 指定数量台帳】危険物の在庫を保管場所ごとに記録して、指定数量の倍数を自動で計算する台帳システムのデモ。';
