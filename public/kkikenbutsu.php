@@ -47,7 +47,7 @@ function kk_permits(): array
         'seizo' => '製造所等（許可を受けた危険物施設）',
         'kari' => '仮貯蔵・仮取扱い（消防の承認・10日以内）',
         'shoryo' => '少量危険物の貯蔵取扱所（届出）',
-        'miman' => '指定数量の5分の1未満（届出なし）',
+        'miman' => '指定数量の' . kk_ratio_word(KK_SMALL_RATIO) . '未満（届出なし）',
         'mi' => '未確認',
     );
 }
@@ -306,6 +306,7 @@ function kk_ai_sds(string $text): array
          . "- evidence には根拠にした SDS の文を短く写す（3つまで）。\n"
          . '- 出力は次の形の JSON だけ: {"product":"製品名","maker":"会社名","rui":4,"hinmei":"第一石油類","kubun":"4-1n","flash_c":4,"boil_c":110,"ignite_c":480,"water":"非水溶性液体","cas":"108-88-3","evidence":["…"]}';
     $body = array('model' => KK_AI_MODEL, 'temperature' => 0, 'max_tokens' => 700, 'messages' => array(array('role' => 'system', 'content' => $sys), array('role' => 'user', 'content' => "SDS の本文:\n" . $text)));
+    if (str_starts_with((string)KK_AI_MODEL, 'gemma4')) $body['think'] = false;   // 考える途中の文で答えが切れないように
     $ch = curl_init(KK_AI_URL);
     curl_setopt_array($ch, array(CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE), CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 120, CURLOPT_CONNECTTIMEOUT => 10,
         CURLOPT_HTTPHEADER => array_values(array_filter(array('Content-Type: application/json', KK_AI_KEY !== '' ? 'Authorization: Bearer ' . KK_AI_KEY : '')))));
@@ -841,7 +842,7 @@ function kk_page_calc(): void
        . 'function f(x){return (Math.floor(x*1000+1e-7)/1000).toFixed(3)}function n(v){v=(v||"").replace(/[，,]/g,"").replace(/[０-９．]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)});return v===""?NaN:parseFloat(v)}'
        . 'function calc(){var s=0,bad=0;ct.querySelectorAll("tr.row").forEach(function(tr){var k=T[tr.querySelector(".k").value],q=n(tr.querySelector(".q").value),u=tr.querySelector(".u").value,sg=n(tr.querySelector(".s").value),c=q,r="";'
        . 'if(!isNaN(q)){if(u!==k[1]){c=isNaN(sg)||sg<=0?NaN:(k[1]==="L"?q/sg:q*sg)}if(isNaN(c)){r="比重が要る";bad++}else{var x=c/k[0];s+=x;r=f(x)}}tr.querySelector(".r").textContent=r});'
-       . 'document.getElementById("tot").innerHTML=f(s)+"<small> 倍</small>";document.getElementById("tb").textContent=(s>=1?"指定数量以上：製造所等の許可が要る量です（目安）。":s>=SM?"少量危険物：多くの市町村の火災予防条例で届出の対象になる量です（目安。所轄の消防に確認）。":"指定数量の5分の1未満です（目安）。")+(bad?"　単位が違う行は比重を入れてください。":"")}'
+       . 'document.getElementById("tot").innerHTML=f(s)+"<small> 倍</small>";document.getElementById("tb").textContent=(s>=1?"指定数量以上：製造所等の許可が要る量です（目安）。":s>=SM?"少量危険物：多くの市町村の火災予防条例で届出の対象になる量です（目安。所轄の消防に確認）。":"指定数量の' . kk_ratio_word(KK_SMALL_RATIO) . '未満です（目安）。")+(bad?"　単位が違う行は比重を入れてください。":"")}'
        . 'function add(k,q){var tr=tp.content.firstElementChild.cloneNode(true);tr.className="row";if(k)tr.querySelector(".k").value=k;if(q)tr.querySelector(".q").value=q;tr.querySelector(".u").value=T[tr.querySelector(".k").value][1];'
        . 'tr.querySelector(".k").addEventListener("change",function(){tr.querySelector(".u").value=T[this.value][1];calc()});tr.querySelectorAll("input,select").forEach(function(e){e.addEventListener("input",calc)});tr.querySelector(".x").onclick=function(){tr.remove();calc()};ct.appendChild(tr);calc()}'
        . 'document.getElementById("add").onclick=function(){add()};add("4-1n","100");add("4-2n","500")})();</script>';
