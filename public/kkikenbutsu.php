@@ -382,7 +382,9 @@ function kk_foot(): void
 }
 function kk_csrf(): string { if (empty($_SESSION['kk_csrf'])) $_SESSION['kk_csrf'] = bin2hex(random_bytes(16)); return '<input type="hidden" name="csrf" value="' . h($_SESSION['kk_csrf']) . '">'; }
 function kk_csrf_ok(): bool { return isset($_SESSION['kk_csrf'], $_POST['csrf']) && hash_equals((string)$_SESSION['kk_csrf'], (string)$_POST['csrf']); }
-function kk_in(): bool { return KK_DEMO || !empty($_SESSION['kk_in']); }
+// ログインの印は、置いたフォルダと合言葉から作る（同じホストに複数置いても混ざらない・合言葉を変えると入り直し）
+function kk_fp(): string { return hash('sha256', __DIR__ . "\0" . (string)KK_PASS); }
+function kk_in(): bool { return KK_DEMO || (isset($_SESSION['kk_in']) && hash_equals(kk_fp(), (string)$_SESSION['kk_in'])); }
 function kk_404(): void { http_response_code(404); kk_head('見つかりません｜Kurage 危険物 指定数量台帳'); kk_top(''); echo '<div class="card"><h1>見つかりません</h1><a class="btn" href="' . h(kk_u()) . '">保管場所の一覧へ</a></div>'; kk_foot(); }
 function kk_lv(string $lv): string { return '<span class="lv ' . h($lv) . '">' . array('over' => '区分を超えた', 'near' => '超えそう', 'ok' => '範囲内')[$lv] . '</span>'; }
 function kk_band_tag(array $b): string { return '<span class="band ' . h($b['k']) . '">' . h($b['t']) . '</span>'; }
@@ -429,7 +431,7 @@ function kk_places_judged(): array
 
 /* ================= 入口 ================= */
 if (PHP_SAPI !== 'cli' || getenv('KK_WEB_TEST')) {
-    session_name('kkikenbutsu'); session_start();
+    session_name('kkikenbutsu_' . substr(hash('sha256', __DIR__), 0, 12)); session_start();
     $p = (string)($_GET['p'] ?? '');
     if (($_GET['api'] ?? '') === 'mcp') { kk_api_mcp(); exit; }
     if ($p === 'login' || !kk_in()) { kk_page_login(); exit; }
@@ -456,7 +458,7 @@ function kk_page_login(): void
 {
     $err = '';
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-        if (KK_PASS !== '' && hash_equals((string)KK_PASS, (string)($_POST['pass'] ?? ''))) { session_regenerate_id(true); $_SESSION['kk_in'] = 1; header('Location: ' . kk_u()); return; }
+        if (KK_PASS !== '' && hash_equals((string)KK_PASS, (string)($_POST['pass'] ?? ''))) { session_regenerate_id(true); $_SESSION['kk_in'] = kk_fp(); header('Location: ' . kk_u()); return; }
         $err = KK_PASS === '' ? '合言葉（KK_PASS）が設定されていません。kkikenbutsu_config.php に書いてください。' : '合言葉が違います。';
         usleep(600000);
     }
